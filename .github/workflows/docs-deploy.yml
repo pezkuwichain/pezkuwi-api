@@ -36,8 +36,8 @@ jobs:
     env:
       YARN_ENABLE_SCRIPTS: false
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
+    - uses: actions/checkout@v7
+    - uses: actions/setup-node@v7
       with:
         node-version: 'lts/*'
     - name: docs
@@ -46,7 +46,7 @@ jobs:
         yarn docs
         echo "$GITHUB_SHA" > build-docs/.deploy-sha
         tar -C build-docs -czf docs-www.tgz .
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       with:
         name: docs-www
         path: docs-www.tgz
@@ -62,7 +62,7 @@ jobs:
     env:
       HOST: ${{ secrets.DOCS_DEPLOY_HOST }}
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
       with:
         sparse-checkout: .github/deploy
     - name: ssh setup
@@ -74,7 +74,7 @@ jobs:
         printf '%s\n' "$KEY" > ~/.ssh/id_ed25519
         chmod 600 ~/.ssh/id_ed25519
         printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-    - uses: actions/download-artifact@v4
+    - uses: actions/download-artifact@v8
       if: github.event.inputs.rollback_to == ''
       with:
         name: docs-www
