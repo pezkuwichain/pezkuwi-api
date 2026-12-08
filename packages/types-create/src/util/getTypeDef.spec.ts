@@ -374,6 +374,26 @@ describe('getTypeDef', (): void => {
     });
   });
 
+  it('creates a fixed vec as long as a Duqat signature', (): void => {
+    expect(getTypeDef('[u8; 4691]')).toEqual({
+      displayName: undefined,
+      info: TypeDefInfo.VecFixed,
+      length: 4691,
+      name: undefined,
+      sub: {
+        displayName: undefined,
+        info: TypeDefInfo.Plain,
+        name: undefined,
+        type: 'u8'
+      },
+      type: '[u8;4691]'
+    });
+  });
+
+  it('refuses an absurd fixed vec length', (): void => {
+    expect(() => getTypeDef('[u8; 8193]')).toThrow(/length <= 8192/);
+  });
+
   it('creates a nested fixed vec (named)', (): void => {
     expect(
       getTypeDef('[[bool; 6]; 3; MyType]')

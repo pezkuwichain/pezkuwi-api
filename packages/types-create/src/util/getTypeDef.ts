@@ -10,6 +10,11 @@ import { isNumber, isString, objectSpread, stringify } from '@pezkuwi/util';
 import { TypeDefInfo } from '../types/index.js';
 import { typeSplit } from './typeSplit.js';
 
+// The ceiling guards against absurd lengths from malformed input. It must hold the largest
+// fixed array a Pezkuwi runtime declares: the hybrid sr25519 + ML-DSA-87 (Duqat) signature is
+// 64 + 4627 = 4691 bytes and its public key 32 + 2592 = 2624, both above the old 2048.
+const MAX_FIXED_LENGTH = 8192;
+
 interface TypeDefOptions {
   name?: string;
   displayName?: string;
@@ -166,8 +171,8 @@ function _decodeFixedVec (value: TypeDef, type: string, _: string, count: number
   const [strLength, displayName] = type.substring(index + 1, max).split(';');
   const length = parseInt(strLength.trim(), 10);
 
-  if (length > 2048) {
-    throw new Error(`${type}: Only support for [Type; <length>], where length <= 2048`);
+  if (length > MAX_FIXED_LENGTH) {
+    throw new Error(`${type}: Only support for [Type; <length>], where length <= ${MAX_FIXED_LENGTH}`);
   }
 
   value.displayName = displayName;

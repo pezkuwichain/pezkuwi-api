@@ -11,6 +11,11 @@ import { sanitize, Struct } from '@pezkuwi/types-codec';
 import { getTypeDef, TypeDefInfo, withTypeString } from '@pezkuwi/types-create';
 import { assertUnreachable, isNumber, isString, logger, objectSpread, stringCamelCase, stringify, stringPascalCase } from '@pezkuwi/util';
 
+// The ceiling guards against absurd lengths from malformed input. It must hold the largest
+// fixed array a Pezkuwi runtime declares: the hybrid sr25519 + ML-DSA-87 (Duqat) signature is
+// 64 + 4627 = 4691 bytes and its public key 32 + 2592 = 2624, both above the old 2048.
+const MAX_FIXED_LENGTH = 8192;
+
 const l = logger('PortableRegistry');
 
 interface ExtractBase {
@@ -746,8 +751,8 @@ export class PortableRegistry extends Struct implements ILookup {
   #extractArray (_: number, { len, type }: SiTypeDefArray): TypeDef {
     const length = len.toNumber();
 
-    if (length > 2048) {
-      throw new Error('Only support for [Type; <length>], where length <= 2048');
+    if (length > MAX_FIXED_LENGTH) {
+      throw new Error(`Only support for [Type; <length>], where length <= ${MAX_FIXED_LENGTH}`);
     }
 
     return withTypeString(this.registry, {
