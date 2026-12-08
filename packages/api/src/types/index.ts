@@ -40,7 +40,9 @@ export type * from '@pezkuwi/api/types/submittable';
 // eslint-disable-next-line import-x/export
 export type * from '@pezkuwi/api-base/types';
 
-// A smaller interface of ApiRx, used in derive and in SubmittableExtrinsic
+// A smaller interface of ApiRx, used in derive and in SubmittableExtrinsic.
+// It deliberately shadows the narrower one re-exported from @pezkuwi/api-base/types above.
+// eslint-disable-next-line import-x/export
 export interface ApiInterfaceRx extends ApiInterfaceBase {
   derive: AllDerives<'rxjs'>;
 }
@@ -112,6 +114,8 @@ export interface ApiOptions extends RegisteredTypes {
 
 export type ApiInterfaceEvents = ProviderInterfaceEmitted | 'ready' | 'decorated';
 
+// Deliberately shadows the narrower SignerOptions re-exported from @pezkuwi/api-base/types above.
+// eslint-disable-next-line import-x/export
 export interface SignerOptions extends SignatureOptions {
   blockNumber: BN;
   genesisHash: Hash;
