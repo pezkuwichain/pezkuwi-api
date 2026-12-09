@@ -76,6 +76,10 @@ const WEIGHT_V2 = withUpstream(['pezframe_support::weights::weight_v2::Weight', 
 const MULTI_ADDRESS = withUpstream(['pezsp_runtime::multiaddress::MultiAddress']);
 const MULTI_SIGNATURE = withUpstream(['pezsp_runtime::MultiSignature']);
 
+// The variants of the static MultiSignature definition, by index. A runtime MultiSignature with
+// anything else (Eth at 3, Duqat at 4) is decoded from its metadata type instead.
+const MULTI_SIGNATURE_STATIC = ['Ed25519', 'Sr25519', 'Ecdsa'];
+
 // These are types where we have a specific decoding/encoding override + helpers
 const PATHS_ALIAS = splitNamespace(withUpstream([
   // full matching on exact names...
@@ -447,6 +451,13 @@ function registerTypes (lookup: PortableRegistry, lookups: Record<string, string
     const siAddress = lookup.getSiType(addrParam.type.unwrap());
     const siSignature = lookup.getSiType(sigParam.type.unwrap());
     const nsSignature = siSignature.path.join('::');
+    // The static definition only fits a MultiSignature with exactly its three variants: an
+    // extrinsic signed with any other variant would fail to decode, and with it the whole block.
+    const isStaticMultiSignature = MULTI_SIGNATURE.includes(nsSignature) &&
+      siSignature.def.isVariant &&
+      siSignature.def.asVariant.variants.every(({ index, name }) =>
+        MULTI_SIGNATURE_STATIC[index.toNumber()] === name.toString()
+      );
     let nsAccountId = siAddress.path.join('::');
     const isMultiAddress = MULTI_ADDRESS.includes(nsAccountId);
 
@@ -466,7 +477,7 @@ function registerTypes (lookup: PortableRegistry, lookups: Record<string, string
       Address: isMultiAddress
         ? 'MultiAddress'
         : 'AccountId',
-      ExtrinsicSignature: MULTI_SIGNATURE.includes(nsSignature)
+      ExtrinsicSignature: isStaticMultiSignature
         ? 'MultiSignature'
         : names[sigParam.type.unwrap().toNumber()] || 'MultiSignature'
     });
