@@ -18,12 +18,12 @@
     "./packageDetect.cjs"
   ],
   "type": "module",
-  "version": "16.5.40",
+  "version": "16.5.41",
   "main": "index.js",
   "dependencies": {
-    "@pezkuwi/rpc-core": "16.5.40",
-    "@pezkuwi/types": "16.5.40",
-    "@pezkuwi/types-codec": "16.5.40",
+    "@pezkuwi/rpc-core": "16.5.41",
+    "@pezkuwi/types": "16.5.41",
+    "@pezkuwi/types-codec": "16.5.41",
     "@pezkuwi/util": "14.0.26",
     "tslib": "^2.8.1"
   }
